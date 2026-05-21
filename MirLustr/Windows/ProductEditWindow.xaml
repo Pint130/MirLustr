@@ -1,0 +1,179 @@
+﻿<Window x:Class="MirLustr.ProductEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Управление товаром" Height="783" Width="550"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        WindowStyle="SingleBorderWindow">
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <TextBlock x:Name="txtTitle" Grid.Row="0" Text="Добавление товара" FontSize="16" FontWeight="Bold" 
+                   HorizontalAlignment="Center" Margin="0,0,0,10"/>
+
+        <!-- Основная информация -->
+        <Border Grid.Row="1" Background="#F8F9FA" Padding="10" Margin="0,3" CornerRadius="5">
+            <StackPanel>
+                <TextBlock Text="Основная информация" FontWeight="Bold" Margin="0,0,0,5" FontSize="12"/>
+
+                <Grid Margin="0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Артикул:" Grid.Column="0" FontWeight="Bold" VerticalAlignment="Center" FontSize="12"/>
+                    <TextBox x:Name="txtArticle" Grid.Column="1" Padding="4" Height="28" FontSize="12"/>
+                </Grid>
+
+                <Grid Margin="0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Название:" Grid.Column="0" FontWeight="Bold" VerticalAlignment="Center" FontSize="12"/>
+                    <TextBox x:Name="txtName" Grid.Column="1" Padding="4" Height="28" FontSize="12"/>
+                </Grid>
+
+                <Grid Margin="0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Бренд:" Grid.Column="0" FontWeight="Bold" VerticalAlignment="Center" FontSize="12"/>
+                    <ComboBox x:Name="cmbBrand" Grid.Column="1" Height="28" Margin="0,0,5,0" FontSize="12"/>
+                    <Button x:Name="btnAddBrand" Grid.Column="2" Content="➕" Width="28" Height="28" 
+                            Click="BtnAddBrand_Click" Cursor="Hand" ToolTip="Добавить новый бренд" FontSize="12"/>
+                </Grid>
+
+                <Grid Margin="0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Категория:" Grid.Column="0" FontWeight="Bold" VerticalAlignment="Center" FontSize="12"/>
+                    <ComboBox x:Name="cmbCategory" Grid.Column="1" Height="28" FontSize="12">
+                        <ComboBoxItem Content="Люстры"/>
+                        <ComboBoxItem Content="Светильники"/>
+                        <ComboBoxItem Content="Лампы"/>
+                        <ComboBoxItem Content="LED-ленты"/>
+                        <ComboBoxItem Content="Аксессуары"/>
+                        <ComboBoxItem Content="Споты"/>
+                        <ComboBoxItem Content="Уличное освещение"/>
+                        <ComboBoxItem Content="Декоративное освещение"/>
+                    </ComboBox>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Цены и единицы измерения -->
+        <Border Grid.Row="2" Background="#F8F9FA" Padding="10" Margin="0,3" CornerRadius="5">
+            <StackPanel>
+                <TextBlock Text="Цены и единицы измерения" FontWeight="Bold" Margin="0,0,0,5" FontSize="12"/>
+
+                <Grid Margin="0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="126"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Цена закупки (₽):" Grid.Column="0" FontWeight="Bold" VerticalAlignment="Center" FontSize="12" Height="16"/>
+                    <TextBox x:Name="txtPurchasePrice" Grid.Column="1" Padding="4" FontSize="12" 
+             PreviewTextInput="NumberValidationTextBox"/>
+                </Grid>
+
+                <Grid Margin="0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="126"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Цена продажи (₽):" Grid.Column="0" FontWeight="Bold" VerticalAlignment="Center" FontSize="12" Height="16"/>
+                    <TextBox x:Name="txtPrice" Grid.Column="1" Padding="4" FontSize="12" 
+                             PreviewTextInput="NumberValidationTextBox"/>
+                </Grid>
+
+                <Grid Margin="0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="126"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Единица измерения:" Grid.Column="0" FontWeight="Bold" VerticalAlignment="Center" FontSize="12" Height="16"/>
+                    <ComboBox x:Name="cmbUnit" Grid.Column="1" FontSize="12">
+                        <ComboBoxItem Content="шт"/>
+                        <ComboBoxItem Content="м"/>
+                        <ComboBoxItem Content="кг"/>
+                        <ComboBoxItem Content="л"/>
+                        <ComboBoxItem Content="компл."/>
+                    </ComboBox>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Информация об остатке -->
+        <Border Grid.Row="3" Background="#F8F9FA" Padding="10" Margin="0,3" CornerRadius="5">
+            <StackPanel>
+                <TextBlock Text="Информация об остатке" FontWeight="Bold" Margin="0,0,0,5" FontSize="12"/>
+
+                <Grid Margin="0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="107"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Текущий остаток:" Grid.Column="0" FontWeight="Bold" VerticalAlignment="Center" FontSize="12" Height="16"/>
+                    <TextBox x:Name="txtStock" Grid.Column="1" Padding="4" 
+                             IsEnabled="False" Background="#F0F0F0" Text="0" FontSize="12"/>
+                </Grid>
+
+                <TextBlock Text="⚠️ При добавлении товара остаток всегда 0" 
+                           FontSize="10" Foreground="Orange" Margin="5,3,0,0"/>
+                <TextBlock Text="Пополнить склад можно на вкладке «Склад»" 
+                           FontSize="10" Foreground="Gray" Margin="5,2,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Описание -->
+        <Border Grid.Row="4" Background="#F8F9FA" Padding="10" Margin="0,3" CornerRadius="5">
+            <StackPanel>
+                <TextBlock Text="Описание" FontWeight="Bold" Margin="0,0,0,5" FontSize="12"/>
+                <TextBox x:Name="txtDescription" Height="60" TextWrapping="Wrap" AcceptsReturn="True" 
+                         VerticalScrollBarVisibility="Auto" Padding="4" FontSize="12"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Технические характеристики -->
+        <Border Grid.Row="5" Background="#F8F9FA" Padding="10" Margin="0,3" CornerRadius="5">
+            <StackPanel>
+                <TextBlock Text="Технические характеристики" FontWeight="Bold" Margin="0,0,0,5" FontSize="12"/>
+                <TextBox x:Name="txtSpecifications" Height="60" TextWrapping="Wrap" AcceptsReturn="True" 
+                         VerticalScrollBarVisibility="Auto" Padding="4" FontSize="12"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Статус -->
+        <Border Grid.Row="6" Background="#F8F9FA" Padding="10" Margin="0,3" CornerRadius="5">
+            <StackPanel>
+                <CheckBox x:Name="chkIsActive" Content="Активен (отображать в каталоге)" 
+                          IsChecked="True" FontSize="12" Margin="0,5"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Кнопки -->
+        <StackPanel Grid.Row="7" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10">
+            <Button x:Name="btnSave" Content="💾 Сохранить" Width="100" Height="32" Margin="5"
+                    Background="#27AE60" Foreground="White" Click="BtnSave_Click" Cursor="Hand" FontSize="12"/>
+            <Button x:Name="btnCancel" Content="❌ Отмена" Width="100" Height="32" Margin="5"
+                    Background="#95A5A6" Foreground="White" Click="BtnCancel_Click" Cursor="Hand" FontSize="12"/>
+        </StackPanel>
+    </Grid>
+</Window>

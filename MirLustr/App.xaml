@@ -1,0 +1,16 @@
+﻿<Application x:Class="MirLustr.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:MirLustr">
+    <Application.Resources>
+        <local:ComparisonConverter x:Key="ComparisonConverter"/>
+        <local:SubtractConverter x:Key="SubtractConverter"/>
+        <local:LessThanConverter x:Key="LessThanConverter"/>
+        <local:BoolToActiveConverter x:Key="BoolToActiveConverter"/>
+        <local:BoolToColorConverter x:Key="BoolToColorConverter"/>
+        <local:BoolToActiveTextConverter x:Key="BoolToActiveTextConverter"/>
+        <local:BoolToActiveColorConverter x:Key="BoolToActiveColorConverter"/>
+        <local:StockToBackgroundConverter x:Key="StockToBackgroundConverter"/>
+        <local:StockToForegroundConverter x:Key="StockToForegroundConverter"/>
+    </Application.Resources>
+</Application>

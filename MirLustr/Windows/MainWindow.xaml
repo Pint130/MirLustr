@@ -1,0 +1,655 @@
+﻿<Window x:Class="MirLustr.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Мир Люстр - Система управления продажами" Height="800" Width="1400"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Верхняя панель -->
+        <Border Grid.Row="0" Background="#cfa51d" Height="60">
+            <Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="20,0">
+                    <TextBlock Text="Мир Люстр" FontSize="20" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text=" | Профессиональная система управления продажами" FontSize="14" Foreground="White" Margin="10,0,0,0"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="20,0">
+                    <!-- Кнопка управления сотрудниками (только для Admin) -->
+                    <Button x:Name="btnUsers" Content="👥 Сотрудники" Click="BtnUsers_Click" 
+                    Background="#3498DB" Foreground="White" Width="120" Height="35" Margin="0,0,10,0" Cursor="Hand"/>
+                    <Border Background="#000000" CornerRadius="5" Padding="10,5" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="👤 " Foreground="White"/>
+                            <TextBlock x:Name="txtUserInfo" Foreground="White"/>
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="btnLogout" Content="Выход" Background="#E74C3C" Foreground="White" 
+                    Click="BtnLogout_Click" Width="80" Height="35" Cursor="Hand"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Основное содержимое с вкладками -->
+        <TabControl Grid.Row="1" Margin="10" FontSize="13">
+            <!-- Вкладка 1: Панель управления -->
+            <TabItem Header="📊 Панель управления">
+                <ScrollViewer>
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Статистические карточки -->
+                        <Grid Grid.Row="0" Margin="0,0,0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Background="#3498DB" CornerRadius="10" Margin="5" Padding="15">
+                                <StackPanel>
+                                    <TextBlock Text="📦 Товаров в наличии" FontSize="14" Foreground="White"/>
+                                    <TextBlock x:Name="txtTotalProducts" FontSize="32" FontWeight="Bold" Foreground="White"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" Background="#E67E22" CornerRadius="10" Margin="5" Padding="15">
+                                <StackPanel>
+                                    <TextBlock Text="⚠️ Товары с низким остатком" FontSize="14" Foreground="White"/>
+                                    <TextBlock x:Name="txtLowStock" FontSize="32" FontWeight="Bold" Foreground="White"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="2" Background="#27AE60" CornerRadius="10" Margin="5" Padding="15">
+                                <StackPanel>
+                                    <TextBlock Text="💰 Выручка сегодня" FontSize="14" Foreground="White"/>
+                                    <TextBlock x:Name="txtRevenueToday" FontSize="32" FontWeight="Bold" Foreground="White"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="3" Background="#9B59B6" CornerRadius="10" Margin="5" Padding="15">
+                                <StackPanel>
+                                    <TextBlock Text="📈 Средний чек" FontSize="14" Foreground="White"/>
+                                    <TextBlock x:Name="txtAverageCheck" FontSize="32" FontWeight="Bold" Foreground="White"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- График продаж (упрощенный) -->
+                        <Border Grid.Row="1" Background="#ECF0F1" CornerRadius="10" Padding="15" Margin="5">
+                            <StackPanel>
+                                <TextBlock Text="📈 Продажи за последние 7 дней" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                <ListView x:Name="lvSalesChart" Height="200">
+                                    <ListView.View>
+                                        <GridView>
+                                            <GridViewColumn Header="Дата" Width="150" DisplayMemberBinding="{Binding Date}"/>
+                                            <GridViewColumn Header="Количество продаж" Width="150" DisplayMemberBinding="{Binding Count}"/>
+                                            <GridViewColumn Header="Сумма" Width="150" DisplayMemberBinding="{Binding Amount, StringFormat={}{0:N2} ₽}"/>
+                                        </GridView>
+                                    </ListView.View>
+                                </ListView>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Вкладка 2: Каталог товаров -->
+            <TabItem Header="🛍️ Каталог товаров">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Панель поиска и фильтров -->
+                    <Border Grid.Row="0" Background="#F8F9FA" Padding="10" Margin="5">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <WrapPanel Grid.Column="0">
+                                <TextBox x:Name="txtSearch" Width="250" Margin="5" Padding="8" 
+                             Tag="Поиск по названию или артикулу..."/>
+                                <ComboBox x:Name="cmbBrand" Width="150" Margin="5" Padding="5"/>
+                                <ComboBox x:Name="cmbCategory" Width="150" Margin="5" Padding="5"/>
+                                <ComboBox x:Name="cmbSortBy" Width="120" Margin="5" Padding="5">
+                                    <ComboBoxItem Content="По названию"/>
+                                    <ComboBoxItem Content="По цене (возр.)"/>
+                                    <ComboBoxItem Content="По цене (уб.)"/>
+                                    <ComboBoxItem Content="По остатку"/>
+                                </ComboBox>
+                            </WrapPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button x:Name="btnSearch" Content="🔍 Поиск" Click="BtnSearch_Click" 
+                            Margin="5" Padding="15,8" Background="#3498DB" Foreground="White"/>
+                                <Button x:Name="btnReset" Content="🔄 Сброс" Click="BtnReset_Click" 
+                            Margin="5" Padding="15,8" Background="#95A5A6" Foreground="White"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Панель управления товарами -->
+                    <Border Grid.Row="1" Background="#ECF0F1" Padding="10" Margin="5" CornerRadius="5">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="btnAddProduct" Content="➕ Добавить товар" Click="BtnAddProduct_Click" 
+                        Background="#27AE60" Foreground="White" Padding="15,8" Margin="5" Cursor="Hand"/>
+                            <Button x:Name="btnEditProduct" Content="✏️ Редактировать товар" Click="BtnEditProduct_Click" 
+                        Background="#3498DB" Foreground="White" Padding="15,8" Margin="5" Cursor="Hand"/>
+                            <Button x:Name="btnDeleteProduct" Content="🗑️ Удалить товар" Click="BtnDeleteProduct_Click" 
+                        Background="#E74C3C" Foreground="White" Padding="15,8" Margin="5" Cursor="Hand"/>
+                            <Button x:Name="btnRefreshProducts" Content="🔄 Обновить" Click="BtnRefreshProducts_Click" 
+                        Background="#95A5A6" Foreground="White" Padding="15,8" Margin="5" Cursor="Hand"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Статистика по товарам -->
+                    <Border Grid.Row="2" Background="#ECF0F1" Padding="10" Margin="5">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📊 Всего товаров: " FontWeight="Bold"/>
+                            <TextBlock x:Name="txtFilteredCount" Text="0"/>
+                            <TextBlock Text=" | Суммарный остаток: " Margin="20,0,0,0" FontWeight="Bold"/>
+                            <TextBlock x:Name="txtTotalStock" Text="0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Таблица товаров -->
+                    <DataGrid x:Name="dgProducts" Grid.Row="3" AutoGenerateColumns="False" SelectionMode="Single"
+                  Margin="5" RowHeight="45" IsReadOnly="True" AlternatingRowBackground="#F9F9F9" MouseDoubleClick="DgProducts_MouseDoubleClick">
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Артикул" Binding="{Binding Article}" Width="100"/>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="250"/>
+                            <DataGridTextColumn Header="Бренд" Binding="{Binding Brand}" Width="100"/>
+                            <DataGridTextColumn Header="Категория" Binding="{Binding Category}" Width="120"/>
+                            <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:N2} ₽}" Width="100">
+                                <DataGridTextColumn.CellStyle>
+                                    <Style TargetType="DataGridCell">
+                                        <Setter Property="Foreground" Value="#27AE60"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                    </Style>
+                                </DataGridTextColumn.CellStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Остаток" Binding="{Binding Stock}" Width="80">
+                                <DataGridTextColumn.CellStyle>
+                                    <Style TargetType="DataGridCell">
+                                        <Setter Property="Background" Value="{Binding Stock, Converter={StaticResource StockToBackgroundConverter}}"/>
+                                        <Setter Property="Foreground" Value="{Binding Stock, Converter={StaticResource StockToForegroundConverter}}"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                    </Style>
+                                </DataGridTextColumn.CellStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Мин. остаток" Binding="{Binding MinStock}" Width="80"/>
+                            <DataGridTemplateColumn Header="Статус" Width="80">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding IsActive, Converter={StaticResource BoolToActiveTextConverter}}" 
+                                       Foreground="{Binding IsActive, Converter={StaticResource BoolToActiveColorConverter}}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Действие" Width="100">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="🛒 Продать" Click="BtnAddToCart_Click" 
+                                    Tag="{Binding}" Background="#27AE60" Foreground="White"
+                                    Cursor="Hand" Padding="8,5" FontSize="11"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- Вкладка 3: Корзина -->
+            <TabItem Header="🛒 Продажа">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DataGrid x:Name="dgCart" Grid.Row="0" AutoGenerateColumns="False" Margin="5" 
+                  CanUserAddRows="False" CanUserDeleteRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Артикул" Binding="{Binding Product.Article}" Width="100" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Product.Name}" Width="250" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Цена" Binding="{Binding Product.Price, StringFormat={}{0:N2} ₽}" Width="100" IsReadOnly="True"/>
+                            <DataGridTemplateColumn Header="Количество" Width="120">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Button Content="-" Click="BtnDecreaseQuantity_Click" 
+                                        Tag="{Binding}" Background="#E74C3C" Foreground="White" 
+                                        Width="30" Height="30" Margin="2" FontSize="14" FontWeight="Bold"
+                                        Cursor="Hand"/>
+                                            <TextBlock Text="{Binding Quantity}" VerticalAlignment="Center" 
+                                           HorizontalAlignment="Center" Width="40" TextAlignment="Center"/>
+                                            <Button Content="+" Click="BtnIncreaseQuantity_Click" 
+                                        Tag="{Binding}" Background="#27AE60" Foreground="White" 
+                                        Width="30" Height="30" Margin="2" FontSize="14" FontWeight="Bold"
+                                        Cursor="Hand"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Сумма" Binding="{Binding TotalPrice, StringFormat={}{0:N2} ₽}" Width="120" IsReadOnly="True">
+                                <DataGridTextColumn.CellStyle>
+                                    <Style TargetType="DataGridCell">
+                                        <Setter Property="Foreground" Value="#27AE60"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                    </Style>
+                                </DataGridTextColumn.CellStyle>
+                            </DataGridTextColumn>
+                            <DataGridTemplateColumn Header="Действие" Width="80">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="❌" Click="BtnRemoveFromCart_Click" 
+                                    Tag="{Binding}" Background="#E74C3C" Foreground="White" 
+                                    Width="30" Height="30" Margin="2" FontSize="12"
+                                    Cursor="Hand"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Информация о клиенте и способ оплаты -->
+                    <Border Grid.Row="1" Background="#ECF0F1" Padding="15" Margin="5" CornerRadius="5">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Информация о клиенте -->
+                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,10,10">
+                                <TextBlock Text="Информация о клиенте" FontWeight="Bold" Margin="0,0,0,10"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Text="Имя:" VerticalAlignment="Center" Margin="5" Grid.Row="0" Grid.Column="0"/>
+                                    <TextBox x:Name="txtCustomerName" Grid.Row="0" Width="200" Margin="64,10,393,0" Padding="5" Grid.ColumnSpan="2"/>
+
+                                    <TextBlock Text="Телефон:" VerticalAlignment="Center" Margin="5" Grid.Row="1" Grid.Column="0"/>
+                                    <TextBox x:Name="txtCustomerPhone" Grid.Row="1" Width="200" Margin="64,10,393,0" Padding="5" Grid.ColumnSpan="2"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- Способ оплаты -->
+                            <StackPanel Grid.Row="0" Grid.Column="1" Margin="10,0,0,10">
+                                <TextBlock Text="Способ оплаты" FontWeight="Bold" Margin="5,0,0,1"/>
+                                <ComboBox x:Name="cmbPaymentMethod" Width="200" Height="35" Margin="5" HorizontalAlignment="Left">
+                                    <ComboBoxItem Content="Наличные" IsSelected="True"/>
+                                    <ComboBoxItem Content="Банковская карта"/>
+                                    <ComboBoxItem Content="Перевод на карту"/>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <!-- Скидка -->
+                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,10,10,0">
+                                <TextBlock Text="Скидка" FontWeight="Bold" Margin="0,0,0,10"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBox x:Name="txtDiscountPercent" Width="80" Height="35" Text="0" Margin="5" 
+                                 TextAlignment="Center" PreviewTextInput="TxtDiscountPercent_PreviewTextInput"/>
+                                    <TextBlock Text="%" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <Button x:Name="btnApplyDiscount" Content="Применить" Click="BtnApplyDiscount_Click" 
+                                Margin="5" Padding="15,8" Background="#F39C12" Foreground="White" Cursor="Hand"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Кнопка очистки корзины -->
+                            <StackPanel Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" Margin="10,10,0,0">
+                                <Button x:Name="btnClearCart" Content="🗑️ Очистить продажу" 
+                            Background="#E74C3C" Foreground="White" Click="BtnClearCart_Click" 
+                            Width="148" Height="47" Cursor="Hand"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Итоговая панель -->
+                    <Border Grid.Row="2" Background="#2C3E50" Padding="15" Margin="5" CornerRadius="5">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Итого:" FontSize="20" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="txtTotal" FontSize="32" FontWeight="Bold" Foreground="#27AE60" Margin="10,0"/>
+                                <TextBlock x:Name="txtDiscountInfo" FontSize="14" Foreground="#F39C12" VerticalAlignment="Center" Margin="10,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0">
+                                <TextBlock Text="Сумма к оплате:" FontSize="16" Foreground="White" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock x:Name="txtFinalTotal" FontSize="28" FontWeight="Bold" Foreground="#27AE60" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <Button x:Name="btnCheckout" Grid.Column="2" Content="✅ Завершить продажу" 
+                        Background="#27AE60" Foreground="White" FontSize="14" Click="BtnCheckout_Click" 
+                        Width="180" Height="45" Margin="20,0,0,0" Cursor="Hand"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Квитанция об оплате (всплывающее окно) -->
+                    <Border x:Name="borderReceipt" Grid.RowSpan="4" Background="#80000000" Visibility="Collapsed" 
+                VerticalAlignment="Top" HorizontalAlignment="Center" Width="500" Height="650">
+                        <Border Background="White" CornerRadius="10" Padding="1">
+                            <StackPanel>
+                                <TextBlock Text="ЧЕК ОБ ОПЛАТЕ" FontSize="22" FontWeight="Bold" 
+                               HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                                <Border Height="2" Background="#2C3E50" Margin="0,0,0,5"/>
+
+                                <TextBlock Text="Мир Люстр - Электротехника" FontSize="16" FontWeight="Bold" 
+                               HorizontalAlignment="Center"/>
+                                <TextBlock Text="www.mirlustr.ru | +7 (800) 123-45-67" 
+                               HorizontalAlignment="Center" FontSize="12" Foreground="Gray"/>
+
+                                <Border Height="1" Background="#BDC3C7" Margin="0,5,0,5"/>
+
+                                <Grid Margin="0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="100"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Text="№ чека:" Grid.Row="0" Grid.Column="0" FontWeight="Bold"/>
+                                    <TextBlock x:Name="receiptNumber" Grid.Row="0" Grid.Column="1"/>
+
+                                    <TextBlock Text="Дата:" Grid.Row="1" Grid.Column="0" FontWeight="Bold" Margin="0,5,0,5"/>
+                                    <TextBlock x:Name="receiptDate" Grid.Row="1" Grid.Column="1" Margin="0,5,0,5"/>
+
+                                    <TextBlock Text="Кассир:" Grid.Row="2" Grid.Column="0" FontWeight="Bold"/>
+                                    <TextBlock x:Name="receiptCashier" Grid.Row="2" Grid.Column="1"/>
+
+                                    <TextBlock Text="Клиент:" Grid.Row="3" Grid.Column="0" FontWeight="Bold" Margin="0,5,0,5"/>
+                                    <TextBlock x:Name="receiptCustomer" Grid.Row="3" Grid.Column="1" Margin="0,5,0,5"/>
+
+                                    <TextBlock Text="Оплата:" Grid.Row="4" Grid.Column="0" FontWeight="Bold"/>
+                                    <TextBlock x:Name="receiptPaymentMethod" Grid.Row="4" Grid.Column="1"/>
+                                </Grid>
+
+                                <Border Height="1" Background="#BDC3C7" Margin="0,10,0,10"/>
+
+                                <TextBlock Text="Товары:" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <ScrollViewer MaxHeight="200">
+                                    <ListView x:Name="receiptItems" Margin="0,0,0,5">
+                                        <ListView.View>
+                                            <GridView>
+                                                <GridViewColumn Header="Товар" Width="180" DisplayMemberBinding="{Binding Name}"/>
+                                                <GridViewColumn Header="Кол-во" Width="60" DisplayMemberBinding="{Binding Quantity}"/>
+                                                <GridViewColumn Header="Цена" Width="80" DisplayMemberBinding="{Binding Price, StringFormat={}{0:N2} ₽}"/>
+                                                <GridViewColumn Header="Сумма" Width="80" DisplayMemberBinding="{Binding Total, StringFormat={}{0:N2} ₽}"/>
+                                            </GridView>
+                                        </ListView.View>
+                                    </ListView>
+                                </ScrollViewer>
+
+                                <Border Height="1" Background="#BDC3C7" Margin="0,3,0,0"/>
+
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Text="Сумма:" Grid.Row="0" Grid.Column="0" FontWeight="Bold"/>
+                                    <TextBlock x:Name="receiptSubtotal" Grid.Row="0" Grid.Column="1"/>
+
+                                    <TextBlock Text="Скидка:" Grid.Row="1" Grid.Column="0" FontWeight="Bold" Margin="0,5,0,5"/>
+                                    <TextBlock x:Name="receiptDiscount" Grid.Row="1" Grid.Column="1" Margin="0,5,0,5"/>
+
+                                    <TextBlock Text="ИТОГО:" Grid.Row="2" Grid.Column="0" FontSize="18" FontWeight="Bold"/>
+                                    <TextBlock x:Name="receiptTotal" Grid.Row="2" Grid.Column="1" FontSize="18" FontWeight="Bold" Foreground="#27AE60"/>
+                                </Grid>
+
+                                <Border Height="2" Background="#2C3E50" Margin="0,10,0,5"/>
+
+                                <TextBlock Text="Спасибо за покупку!" HorizontalAlignment="Center" 
+                               FontSize="14" Foreground="#27AE60" FontWeight="Bold"/>
+                                <TextBlock Text="Ждем вас снова!" HorizontalAlignment="Center" 
+                               FontSize="12" Foreground="Gray" Margin="0,5,0,5"/>
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Button Content="Печать" Click="BtnPrintReceipt_Click" 
+                                Background="#3498DB" Foreground="White" Padding="20,10" Margin="5" Cursor="Hand"/>
+                                    <Button Content="Закрыть" Click="BtnCloseReceipt_Click" 
+                                Background="#95A5A6" Foreground="White" Padding="20,10" Margin="5" Cursor="Hand"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Вкладка 4: История продаж -->
+            <TabItem Header="📜 История продаж">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Фильтры -->
+                    <Border Grid.Row="0" Background="#F8F9FA" Padding="10" Margin="5">
+                        <WrapPanel>
+                            <DatePicker x:Name="dpStartDate" Margin="5" Width="120" VerticalAlignment="Center"/>
+                            <TextBlock Text=" - " VerticalAlignment="Center"/>
+                            <DatePicker x:Name="dpEndDate" Margin="5" Width="120" VerticalAlignment="Center"/>
+                            <ComboBox x:Name="cmbPaymentMethodFilter" Width="120" Margin="5" VerticalAlignment="Center">
+                                <ComboBoxItem Content="Все способы" IsSelected="True"/>
+                                <ComboBoxItem Content="Наличные"/>
+                                <ComboBoxItem Content="Банковская карта"/>
+                                <ComboBoxItem Content="Перевод на карту"/>
+                            </ComboBox>
+                            <Button x:Name="btnShowSales" Content="🔍 Показать" Click="BtnShowSales_Click" Margin="5" Padding="15,8" Background="#3498DB" Foreground="White"/>
+                            <Button x:Name="btnExportSales" Content="📎 Экспорт" Click="BtnExportSales_Click" Margin="5" Padding="15,8" Background="#27AE60" Foreground="White"/>
+                        </WrapPanel>
+                    </Border>
+
+                    <!-- Блок с итогами -->
+                    <Border Grid.Row="1" Background="#ECF0F1" Padding="10" Margin="5" CornerRadius="5">
+                        <TextBlock x:Name="txtSalesSummary" FontSize="12" Foreground="#2C3E50" TextWrapping="Wrap"/>
+                    </Border>
+
+                    <!-- Таблица продаж -->
+                    <DataGrid x:Name="dgSales" Grid.Row="2" AutoGenerateColumns="False" Margin="5"
+                  SelectionChanged="DgSales_SelectionChanged" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№ заказа" Binding="{Binding SaleNumber}" Width="120"/>
+                            <DataGridTextColumn Header="Дата" Binding="{Binding SaleDate, StringFormat=dd.MM.yyyy HH:mm}" Width="150"/>
+                            <DataGridTextColumn Header="Клиент" Binding="{Binding CustomerName}" Width="150"/>
+                            <DataGridTextColumn Header="Телефон" Binding="{Binding CustomerPhone}" Width="120"/>
+                            <DataGridTextColumn Header="Сумма" Binding="{Binding TotalAmount, StringFormat={}{0:N2} ₽}" Width="100"/>
+                            <DataGridTextColumn Header="Скидка" Binding="{Binding DiscountAmount, StringFormat={}{0:N2} ₽}" Width="80"/>
+                            <DataGridTextColumn Header="Итого" Binding="{Binding FinalAmount, StringFormat={}{0:N2} ₽}" Width="100">
+                                <DataGridTextColumn.CellStyle>
+                                    <Style TargetType="DataGridCell">
+                                        <Setter Property="Foreground" Value="#27AE60"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                    </Style>
+                                </DataGridTextColumn.CellStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Оплата" Binding="{Binding PaymentMethod}" Width="100"/>
+                            <DataGridTextColumn Header="Продавец" Binding="{Binding UserName}" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Детали продажи -->
+                    <Border Grid.Row="3" Background="#ECF0F1" Padding="10" Margin="5" Visibility="Collapsed" x:Name="borderSaleDetails">
+                        <StackPanel>
+                            <TextBlock Text="Детали заказа" FontWeight="Bold" FontSize="14" Margin="0,0,0,10"/>
+                            <DataGrid x:Name="dgSaleItems" AutoGenerateColumns="False" Height="150" Margin="5">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Артикул" Binding="{Binding ProductArticle}" Width="100"/>
+                                    <DataGridTextColumn Header="Товар" Binding="{Binding ProductName}" Width="200"/>
+                                    <DataGridTextColumn Header="Кол-во" Binding="{Binding Quantity}" Width="80"/>
+                                    <DataGridTextColumn Header="Цена" Binding="{Binding UnitPrice, StringFormat={}{0:N2} ₽}" Width="100"/>
+                                    <DataGridTextColumn Header="Сумма" Binding="{Binding TotalPrice, StringFormat={}{0:N2} ₽}" Width="100"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Вкладка 5: Склад -->
+            <TabItem Header="📦 Склад">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Панель управления складом -->
+                    <Border Grid.Row="0" Background="#F8F9FA" Padding="10" Margin="5">
+                        <WrapPanel>
+                            <Button x:Name="btnSuppliers" Content="🏢 Поставщики" Click="BtnSuppliers_Click" 
+                        Margin="5" Padding="15,8" Background="#3498DB" Foreground="White"/>
+                            <Button x:Name="btnNewSupply" Content="📦 Новая поставка" Click="BtnNewSupply_Click" 
+                        Margin="5" Padding="15,8" Background="#27AE60" Foreground="White"/>
+                            <Button x:Name="btnSupplyHistory" Content="📋 История поставок" Click="BtnSupplyHistory_Click" 
+                        Margin="5" Padding="15,8" Background="#9B59B6" Foreground="White"/>
+                            <Button x:Name="btnLowStock" Content="⚠️ Товары с низким остатком" Click="BtnLowStock_Click" 
+                        Margin="5" Padding="15,8" Background="#E67E22" Foreground="White"/>
+                            <Button x:Name="btnAddStock" Content="➕ Пополнить склад" Click="BtnAddStock_Click" 
+                        Margin="5" Padding="15,8" Background="#27AE60" Foreground="White"/>
+                            <Button x:Name="btnExportStock" Content="📎 Экспорт склада" Click="BtnExportStock_Click" 
+                        Margin="5" Padding="15,8" Background="#3498DB" Foreground="White"/>
+                        </WrapPanel>
+                    </Border>
+
+                    <!-- Таблица склада -->
+                    <DataGrid x:Name="dgStock" Grid.Row="1" AutoGenerateColumns="False" Margin="5" 
+                  IsReadOnly="True" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Артикул" Binding="{Binding Article}" Width="100"/>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="250"/>
+                            <DataGridTextColumn Header="Бренд" Binding="{Binding Brand}" Width="100"/>
+                            <DataGridTextColumn Header="Категория" Binding="{Binding Category}" Width="120"/>
+                            <DataGridTextColumn Header="Текущий остаток" Binding="{Binding Stock}" Width="100">
+                                <DataGridTextColumn.CellStyle>
+                                    <Style TargetType="DataGridCell">
+                                        <Setter Property="Background" Value="{Binding Stock, Converter={StaticResource StockToBackgroundConverter}}"/>
+                                        <Setter Property="Foreground" Value="{Binding Stock, Converter={StaticResource StockToForegroundConverter}}"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                    </Style>
+                                </DataGridTextColumn.CellStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Мин. остаток" Binding="{Binding MinStock}" Width="80"/>
+                            <DataGridTextColumn Header="Цена закупки" Binding="{Binding PurchasePrice, StringFormat={}{0:N2} ₽}" Width="100"/>
+                            <DataGridTextColumn Header="Цена продажи" Binding="{Binding Price, StringFormat={}{0:N2} ₽}" Width="100"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="📝 Списание товаров">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Панель управления -->
+                    <Border Grid.Row="0" Background="#F8F9FA" Padding="10" Margin="5" CornerRadius="5">
+                        <WrapPanel>
+                            <Button x:Name="btnWriteOff" Content="📦 Списать товар" Click="BtnWriteOff_Click" 
+                        Margin="5" Padding="15,8" Background="#E74C3C" Foreground="White"/>
+                            <Button x:Name="btnWriteOffHistory" Content="📋 История списаний" Click="BtnWriteOffHistory_Click" 
+                        Margin="5" Padding="15,8" Background="#3498DB" Foreground="White"/>
+                            <Button x:Name="btnRefreshWriteOff" Content="🔄 Обновить список" Click="BtnRefreshWriteOff_Click" 
+                        Margin="5" Padding="15,8" Background="#95A5A6" Foreground="White"/>
+                        </WrapPanel>
+                    </Border>
+
+                    <!-- Статус -->
+                    <Border Grid.Row="1" Background="#ECF0F1" Padding="10" Margin="5" CornerRadius="5">
+                        <TextBlock x:Name="txtWriteOffStatus" FontSize="12" Foreground="#2C3E50" Text="Загрузка..."/>
+                    </Border>
+
+                    <!-- Таблица товаров -->
+                    <DataGrid x:Name="dgWriteOffProducts" Grid.Row="2" AutoGenerateColumns="False" Margin="5" 
+                  IsReadOnly="True" SelectionMode="Single" AlternatingRowBackground="#F9F9F9">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Артикул" Binding="{Binding Article}" Width="100"/>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="250"/>
+                            <DataGridTextColumn Header="Бренд" Binding="{Binding Brand}" Width="100"/>
+                            <DataGridTextColumn Header="Категория" Binding="{Binding Category}" Width="120"/>
+                            <DataGridTextColumn Header="Текущий остаток" Binding="{Binding Stock}" Width="100">
+                                <DataGridTextColumn.CellStyle>
+                                    <Style TargetType="DataGridCell">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Stock}" Value="0">
+                                                <Setter Property="Foreground" Value="Red"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Stock, Converter={StaticResource LessThanConverter}, ConverterParameter=10}" Value="True">
+                                                <Setter Property="Foreground" Value="Orange"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.CellStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Цена продажи" Binding="{Binding Price, StringFormat={}{0:N2} ₽}" Width="100"/>
+                            <DataGridTemplateColumn Header="Действие" Width="100">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="📦 Списать" Click="BtnWriteOffItem_Click" 
+                                    Tag="{Binding}" Background="#E74C3C" Foreground="White"
+                                    Cursor="Hand" Padding="8,5" FontSize="11"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
